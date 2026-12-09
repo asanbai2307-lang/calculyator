@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Газовый инженерный калькулятор</title>
+  <meta name="description" content="Расчет нормы одоранта и расхода газа при продувке газопровода">
+  
+  <!-- PWA & iOS Safari Meta -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ГазКальк">
+  <link rel="apple-touch-icon" href="./icon.jpg">
+  <link rel="icon" type="image/jpeg" href="./icon.jpg">
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 12px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .offline-badge {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 14px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sub-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .res-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .res-box.highlight {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .res-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .res-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .res-unit {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-left: 3px;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .badge-regime {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Инженерный расчет ГРС / ГРП</h1>
+      <span class="offline-badge" id="statusBadge">OFFLINE READY</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('odorant', this)">Норма одоранта</button>
+      <button class="tab-btn" onclick="switchTab('purge', this)">Продувка газопровода</button>
+    </div>
+
+    <!-- ПАНЕЛЬ 1: ОДОРАНТ -->
+    <div id="panel-odorant" class="panel active">
+      <div class="card">
+        <div class="card-title">Исходные данные (СПМ / Этилмеркаптан)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Расход газа Q (нм³/ч)</label>
+            <input type="number" id="od_q" value="20000" step="100" min="0" oninput="calcOdorant()">
+          </div>
+          <div class="field">
+            <label>Норма одоризации (г / 1000 нм³)</label>
+            <input type="number" id="od_norm" value="16" step="0.5" min="0" oninput="calcOdorant()">
+          </div>
+          <div class="field">
+            <label>Вес 1 капли (г)</label>
+            <input type="number" id="od_drop" value="0.03244" step="0.0001" min="0.0001" oninput="calcOdorant()">
+          </div>
+          <div class="field">
+            <label>Плотность одоранта ρ (г/см³)</label>
+            <input type="number" id="od_dens" value="0.84" step="0.01" min="0.1" oninput="calcOdorant()">
+          </div>
+          <div class="field full">
+            <label>Расчетный период времени (часов)</label>
+            <input type="number" id="od_hours" value="24" step="1" min="0" oninput="calcOdorant()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Результаты дозирования</div>
+        <div class="results-grid">
+          <div class="res-box highlight">
+            <div class="res-label">Частота капель (капельница)</div>
+            <div class="res-val"><span id="res_od_dpm">164.4</span><span class="res-unit">кап/мин</span></div>
+          </div>
+          <div class="res-box highlight">
+            <div class="res-label">Интервал между каплями</div>
+            <div class="res-val"><span id="res_od_sec">0.36</span><span class="res-unit">сек</span></div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">Часовой массовый расход</div>
+            <div class="res-val"><span id="res_od_gh">320.0</span><span class="res-unit">г/ч</span></div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">Часовой объемный расход</div>
+            <div class="res-val"><span id="res_od_mlh">381.0</span><span class="res-unit">мл/ч</span></div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">Потребность за период (масса)</div>
+            <div class="res-val"><span id="res_od_tot_kg">7.68</span><span class="res-unit">кг</span></div>
+          </div>
+          <div class="res-box">
+            <div class="res-label">Потребность за период (объем)</div>
+            <div class="res-val"><span id="res_od_tot_l">9.14</span><span class="res-unit">л</span></div>
+          </div>
+        </div>
+        <div class="note">
+          * Формула: Капель/мин = (Q × Норма) / (60 000 × Вес 1 капли в г). При Q = 20 000 м³/ч, норме 16 г и весе капли 0.03244 г = 164.4 кап/мин.
+        </div>
+      </div>
+    </div>
+
+    <!-- ПАНЕЛЬ 2: ПРОДУВКА -->
+    <div id="panel-purge" class="panel">
+      <div class="sub-tabs">
+        <button class="sub-btn active" onclick="switchSubTab('vol', this)">1. Вытеснение объема участка</button>
+        <button class="sub-btn" onclick="switchSubTab('vent', this)">2. Истечение через свечу</button>
+      </div>
+
+      <!-- РЕЖИМ 2А: ОБЪЕМ УЧАСТКА -->
+      <div id="sub-vol">
+        <div class="card">
+          <div class="card-title">Параметры участка газопровода</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Внутренний диаметр Dвн (мм)</label>
+              <input type="number" id="pv_d" value="150" step="1" min="1" oninput="calcPurgeVol()">
+            </div>
+            <div class="field">
+              <label>Длина участка L (м)</label>
+              <input type="number" id="pv_l" value="1200" step="10" min="0" oninput="calcPurgeVol()">
+            </div>
+            <div class="field">
+              <label>Избыточное давление Pизб (МПа)</label>
+              <input type="number" id="pv_p" value="0.3" step="0.05" min="0" oninput="calcPurgeVol()">
+            </div>
+            <div class="field">
+              <label>Кратность обмена K (обычно 3–5)</label>
+              <input type="number" id="pv_k" value="3" step="0.5" min="1" oninput="calcPurgeVol()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Потребный объем газа на продувку</div>
+          <div class="results-grid">
+            <div class="res-box">
+              <div class="res-label">Геометрический объем трубы</div>
+              <div class="res-val"><span id="res_pv_geom">0</span><span class="res-unit">м³</span></div>
+            </div>
+            <div class="res-box">
+              <div class="res-label">Приведенный объем (1 кратность)</div>
+              <div class="res-val"><span id="res_pv_norm1">0</span><span class="res-unit">нм³</span></div>
+            </div>
+            <div class="res-box highlight" style="grid-column: 1 / -1;">
+              <div class="res-label">Итоговый расход газа на продувку (с учетом K)</div>
+              <div class="res-val"><span id="res_pv_total">0</span><span class="res-unit">нм³</span></div>
+            </div>
+          </div>
+          <div class="note">
+            * Формула: V = (π · D² / 4) · L · ((Pизб + 0.1013) / 0.1013) · K. Атмосферное давление принято 0.1013 МПа.
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЖИМ 2Б: ИСТЕЧЕНИЕ ЧЕРЕЗ СВЕЧУ -->
+      <div id="sub-vent" style="display: none;">
+        <div class="card">
+          <div class="card-title">Параметры продувочной свечи</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Диаметр свечи / крана d (мм)</label>
+              <input type="number" id="vs_d" value="50" step="1" min="1" oninput="calcPurgeVent()">
+            </div>
+            <div class="field">
+              <label>Избыточное давление Pизб (МПа)</label>
+              <input type="number" id="vs_p" value="0.6" step="0.05" min="0.001" oninput="calcPurgeVent()">
+            </div>
+            <div class="field">
+              <label>Температура газа t (°C)</label>
+              <input type="number" id="vs_t" value="15" step="1" oninput="calcPurgeVent()">
+            </div>
+            <div class="field">
+              <label>Время продувки τ (минут)</label>
+              <input type="number" id="vs_min" value="10" step="1" min="0" oninput="calcPurgeVent()">
+            </div>
+            <div class="field full">
+              <label>Коэффициент расхода μ (0.62 — шайба/кран, 0.82 — патрубок)</label>
+              <input type="number" id="vs_mu" value="0.75" step="0.01" min="0.1" max="1" oninput="calcPurgeVent()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Расход через свечу</div>
+          <div class="badge-regime" id="vs_regime">Режим: Критический</div>
+          <div class="results-grid">
+            <div class="res-box highlight">
+              <div class="res-label">Мгновенный расход (час)</div>
+              <div class="res-val"><span id="res_vs_qh">0</span><span class="res-unit">нм³/ч</span></div>
+            </div>
+            <div class="res-box highlight">
+              <div class="res-label">Мгновенный расход (минута)</div>
+              <div class="res-val"><span id="res_vs_qm">0</span><span class="res-unit">нм³/мин</span></div>
+            </div>
+            <div class="res-box" style="grid-column: 1 / -1;">
+              <div class="res-label">Суммарный сброс газа за время τ</div>
+              <div class="res-val"><span id="res_vs_tot">0</span><span class="res-unit">нм³</span></div>
+            </div>
+          </div>
+          <div class="note">
+            * Учтено критическое отношение давлений для метана (k = 1.31, βкр = 0.544) и относительная плотность газа Δ = 0.6.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+    }
+
+    function switchSubTab(name, btn) {
+      document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('sub-vol').style.display = name === 'vol' ? 'block' : 'none';
+      document.getElementById('sub-vent').style.display = name === 'vent' ? 'block' : 'none';
+    }
+
+    function calcOdorant() {
+      const q = parseFloat(document.getElementById('od_q').value) || 0;
+      const norm = parseFloat(document.getElementById('od_norm').value) || 0;
+      const dropG = parseFloat(document.getElementById('od_drop').value) || 0.03244;
+      const dens = parseFloat(document.getElementById('od_dens').value) || 0.84;
+      const hours = parseFloat(document.getElementById('od_hours').value) || 0;
+
+      const gh = (q / 1000) * norm;
+      const mlh = gh / dens;
+
+      const dropsPerMin = dropG > 0 ? (gh / dropG) / 60 : 0;
+      const secPerDrop = dropsPerMin > 0 ? (60 / dropsPerMin) : 0;
+
+      const totKg = (gh * hours) / 1000;
+      const totL = (mlh * hours) / 1000;
+
+      document.getElementById('res_od_dpm').textContent = dropsPerMin.toFixed(1);
+      document.getElementById('res_od_sec').textContent = secPerDrop > 0 ? secPerDrop.toFixed(2) : '—';
+      document.getElementById('res_od_gh').textContent = gh.toFixed(1);
+      document.getElementById('res_od_mlh').textContent = mlh.toFixed(1);
+      document.getElementById('res_od_tot_kg').textContent = totKg.toFixed(2);
+      document.getElementById('res_od_tot_l').textContent = totL.toFixed(2);
+    }
+
+    function calcPurgeVol() {
+      const dMm = parseFloat(document.getElementById('pv_d').value) || 0;
+      const l = parseFloat(document.getElementById('pv_l').value) || 0;
+      const pIz = parseFloat(document.getElementById('pv_p').value) || 0;
+      const k = parseFloat(document.getElementById('pv_k').value) || 1;
+
+      const dM = dMm / 1000;
+      const geom = (Math.PI * dM * dM / 4) * l;
+      const pAbsRatio = (pIz + 0.1013) / 0.1013;
+      const norm1 = geom * pAbsRatio;
+      const total = norm1 * k;
+
+      document.getElementById('res_pv_geom').textContent = geom.toFixed(2);
+      document.getElementById('res_pv_norm1').textContent = norm1.toFixed(1);
+      document.getElementById('res_pv_total').textContent = total.toFixed(1);
+    }
+
+    function calcPurgeVent() {
+      const dMm = parseFloat(document.getElementById('vs_d').value) || 0;
+      const pIz = parseFloat(document.getElementById('vs_p').value) || 0;
+      const tC = parseFloat(document.getElementById('vs_t').value) || 15;
+      const mins = parseFloat(document.getElementById('vs_min').value) || 0;
+      const mu = parseFloat(document.getElementById('vs_mu').value) || 0.75;
+
+      const pAtm = 0.1013;
+      const p1 = pIz + pAtm;
+      const T = tC + 273.15;
+      const delta = 0.6;
+      const f = Math.PI * Math.pow(dMm / 1000, 2) / 4;
+
+      const beta = pAtm / p1;
+      const betaCrit = 0.544;
+      let qh = 0;
+
+      if (beta <= betaCrit) {
+        document.getElementById('vs_regime').textContent = 'Режим: Критический (сверхзвуковой)';
+        qh = 1365000 * mu * f * p1 / Math.sqrt(delta * T);
+      } else {
+        document.getElementById('vs_regime').textContent = 'Режим: Докритический (Pизб < 0.085 МПа)';
+        const term = Math.pow(beta, 1.526) - Math.pow(beta, 1.763);
+        qh = 4390000 * mu * f * p1 * Math.sqrt(Math.max(0, term) / (delta * T));
+      }
+
+      const qm = qh / 60;
+      const tot = qm * mins;
+
+      document.getElementById('res_vs_qh').textContent = Math.round(qh).toLocaleString('ru-RU');
+      document.getElementById('res_vs_qm').textContent = qm.toFixed(1);
+      document.getElementById('res_vs_tot').textContent = Math.round(tot).toLocaleString('ru-RU');
+    }
+
+    calcOdorant();
+    calcPurgeVol();
+    calcPurgeVent();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('SW registered'))
+          .catch(err => console.error('SW error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
