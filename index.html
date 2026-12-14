@@ -71,6 +71,8 @@
       color: var(--success);
       border: 1px solid rgba(16, 185, 129, 0.3);
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tabs {
@@ -250,6 +252,190 @@
       color: var(--accent);
       margin-bottom: 10px;
     }
+
+    details.constants-box {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    details.constants-box summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.constants-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.constants-box summary::after {
+      content: '▾';
+      font-size: 0.85rem;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    details.constants-box[open] summary {
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    details.constants-box[open] summary::after {
+      content: '▴';
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary-dark);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .equip-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .equip-add-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .purge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .purge-empty {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .purge-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .purge-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .purge-item-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .purge-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .purge-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .purge-item-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .btn-icon-del {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .purge-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-wrap: wrap;
+    }
+
+    .purge-total-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .purge-total-val span.res-unit {
+      color: var(--success);
+    }
   </style>
 </head>
 <body>
@@ -329,12 +515,125 @@
     <!-- ПАНЕЛЬ 2: ПРОДУВКА -->
     <div id="panel-purge" class="panel">
       <div class="sub-tabs">
-        <button class="sub-btn active" onclick="switchSubTab('vol', this)">1. Вытеснение объема участка</button>
-        <button class="sub-btn" onclick="switchSubTab('vent', this)">2. Истечение через свечу</button>
+        <button class="sub-btn active" data-sub="snip" onclick="switchSubTab('snip', this)">1. Продувка ГРС (СНиП)</button>
+        <button class="sub-btn" data-sub="vol" onclick="switchSubTab('vol', this)">2. Вытеснение объема участка</button>
       </div>
 
-      <!-- РЕЖИМ 2А: ОБЪЕМ УЧАСТКА -->
-      <div id="sub-vol">
+      <!-- РЕЖИМ 2А: ПРОДУВКА ГРС (СНиП) -->
+      <div id="sub-snip">
+        <div class="card">
+          <div class="card-title">Параметры продувки (СНиП)</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="sp_p">Давление среднее P (кгс/см²)</label>
+              <input type="number" id="sp_p" value="33.9" step="0.1" min="0" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field">
+              <label for="sp_t">Температура на ПУ t (°C)</label>
+              <input type="number" id="sp_t" value="11" step="0.5" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field">
+              <label for="sp_d">Диаметр трубы d (м)</label>
+              <input type="number" id="sp_d" value="0.05" step="0.001" min="0.001" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field">
+              <label for="sp_tau">Время однократной продувки tн (сек)</label>
+              <input type="number" id="sp_tau" value="3" step="1" min="0" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field">
+              <label for="sp_n_purges">Количество продувок N</label>
+              <input type="number" id="sp_n_purges" value="1" step="1" min="0" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field">
+              <label for="sp_count">Кол-во пылеуловителей / аппаратов (шт)</label>
+              <input type="number" id="sp_count" value="1" step="1" min="0" oninput="calcPurgeSnip()">
+            </div>
+            <div class="field full">
+              <label for="sp_z">Средний коэф. сжимаемости Z</label>
+              <input type="number" id="sp_z" value="0.877" step="0.001" min="0.001" max="2" oninput="calcPurgeSnip()">
+            </div>
+          </div>
+
+          <details class="constants-box">
+            <summary id="sp_const_summary">Константы: R = 496.5 · P₀ = 1.033 · T₀ = 293.15 · π = 3.14</summary>
+            <div class="form-grid">
+              <div class="field">
+                <label for="sp_r">Газовая постоянная R</label>
+                <input type="number" id="sp_r" value="496.5" step="0.1" min="1" oninput="calcPurgeSnip()">
+              </div>
+              <div class="field">
+                <label for="sp_p0">Давление стандартное P₀ (кгс/см²)</label>
+                <input type="number" id="sp_p0" value="1.033" step="0.001" min="0.001" oninput="calcPurgeSnip()">
+              </div>
+              <div class="field">
+                <label for="sp_t0">Температура стандартная T₀ (К)</label>
+                <input type="number" id="sp_t0" value="293.15" step="0.01" min="1" oninput="calcPurgeSnip()">
+              </div>
+              <div class="field">
+                <label for="sp_pi">Число π (как в Excel)</label>
+                <input type="number" id="sp_pi" value="3.14" step="0.0001" min="3" oninput="calcPurgeSnip()">
+              </div>
+            </div>
+          </details>
+
+          <div class="actions-row">
+            <button type="button" class="btn-secondary" onclick="resetPurgeSnip()">Сбросить поля продувки</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Затраты газа на продувку</div>
+          <div class="results-grid">
+            <div class="res-box highlight" style="grid-column: 1 / -1;">
+              <div class="res-label">Затраты газа Q</div>
+              <div class="res-val"><span id="res_sp_q">79.948</span><span class="res-unit">м³</span></div>
+            </div>
+            <div class="res-box">
+              <div class="res-label">Расход за 1 сек (Qпрод)</div>
+              <div class="res-val"><span id="res_sp_q1s">26.649</span><span class="res-unit">м³/с</span></div>
+            </div>
+            <div class="res-box">
+              <div class="res-label">За 1 продувку (1 аппарат)</div>
+              <div class="res-val"><span id="res_sp_q1p">79.948</span><span class="res-unit">м³</span></div>
+            </div>
+            <div class="res-box">
+              <div class="res-label">Температура средняя T</div>
+              <div class="res-val"><span id="res_sp_tk">284.150</span><span class="res-unit">К</span></div>
+            </div>
+            <div class="res-box">
+              <div class="res-label">Диаметр в мм</div>
+              <div class="res-val"><span id="res_sp_dmm">50</span><span class="res-unit">мм</span></div>
+            </div>
+          </div>
+          <div class="note">
+            * Формула (СНиП): Qпрод = √(Z·R·T) · (π·d²/4) · (P·T₀)/(P₀·T·Z); Q = Qпрод · шт · N · tн
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Итого по оборудованию</div>
+          <div class="equip-add-row">
+            <input type="text" id="sp_item_name" list="sp_equip_presets" placeholder="Наименование (например, фильтр)" value="Фильтр" oninput="saveState()">
+            <datalist id="sp_equip_presets">
+              <option value="Фильтр">
+              <option value="ППР">
+              <option value="СППК">
+              <option value="АОГВ-12,5">
+              <option value="Подогреватель газа">
+              <option value="Пылеуловитель">
+            </datalist>
+            <button type="button" class="btn-primary" onclick="addPurgeItem()">+ В итог</button>
+          </div>
+          <div id="sp_list" class="purge-list"></div>
+          <div class="purge-total-bar">
+            <div class="purge-total-val">ВСЕГО: <span id="res_sp_sum">0.000</span><span class="res-unit">м³</span></div>
+            <button type="button" class="btn-secondary" onclick="clearPurgeList()">Очистить список</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- РЕЖИМ 2Б: ОБЪЕМ УЧАСТКА -->
+      <div id="sub-vol" style="display: none;">
         <div class="card">
           <div class="card-title">Параметры участка газопровода</div>
           <div class="form-grid">
@@ -378,73 +677,103 @@
           </div>
         </div>
       </div>
-
-      <!-- РЕЖИМ 2Б: ИСТЕЧЕНИЕ ЧЕРЕЗ СВЕЧУ -->
-      <div id="sub-vent" style="display: none;">
-        <div class="card">
-          <div class="card-title">Параметры продувочной свечи</div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Диаметр свечи / крана d (мм)</label>
-              <input type="number" id="vs_d" value="50" step="1" min="1" oninput="calcPurgeVent()">
-            </div>
-            <div class="field">
-              <label>Избыточное давление Pизб (МПа)</label>
-              <input type="number" id="vs_p" value="0.6" step="0.05" min="0.001" oninput="calcPurgeVent()">
-            </div>
-            <div class="field">
-              <label>Температура газа t (°C)</label>
-              <input type="number" id="vs_t" value="15" step="1" oninput="calcPurgeVent()">
-            </div>
-            <div class="field">
-              <label>Время продувки τ (минут)</label>
-              <input type="number" id="vs_min" value="10" step="1" min="0" oninput="calcPurgeVent()">
-            </div>
-            <div class="field full">
-              <label>Коэффициент расхода μ (0.62 — шайба/кран, 0.82 — патрубок)</label>
-              <input type="number" id="vs_mu" value="0.75" step="0.01" min="0.1" max="1" oninput="calcPurgeVent()">
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Расход через свечу</div>
-          <div class="badge-regime" id="vs_regime">Режим: Критический</div>
-          <div class="results-grid">
-            <div class="res-box highlight">
-              <div class="res-label">Мгновенный расход (час)</div>
-              <div class="res-val"><span id="res_vs_qh">0</span><span class="res-unit">нм³/ч</span></div>
-            </div>
-            <div class="res-box highlight">
-              <div class="res-label">Мгновенный расход (минута)</div>
-              <div class="res-val"><span id="res_vs_qm">0</span><span class="res-unit">нм³/мин</span></div>
-            </div>
-            <div class="res-box" style="grid-column: 1 / -1;">
-              <div class="res-label">Суммарный сброс газа за время τ</div>
-              <div class="res-val"><span id="res_vs_tot">0</span><span class="res-unit">нм³</span></div>
-            </div>
-          </div>
-          <div class="note">
-            * Учтено критическое отношение давлений для метана (k = 1.31, βкр = 0.544) и относительная плотность газа Δ = 0.6.
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
   <script>
+    const STORAGE_KEY = 'gas_calc_state_v1';
+    const SAVED_INPUT_IDS = [
+      'od_q', 'od_norm', 'od_drop', 'od_dens', 'od_hours',
+      'sp_count', 'sp_p', 'sp_r', 'sp_t', 'sp_p0', 'sp_n_purges', 'sp_tau', 'sp_t0', 'sp_z', 'sp_d', 'sp_pi', 'sp_item_name',
+      'pv_d', 'pv_l', 'pv_p', 'pv_k'
+    ];
+    const SNIP_DEFAULTS = {
+      sp_count: '1',
+      sp_p: '33.9',
+      sp_r: '496.5',
+      sp_t: '11',
+      sp_p0: '1.033',
+      sp_n_purges: '1',
+      sp_tau: '3',
+      sp_t0: '293.15',
+      sp_z: '0.877',
+      sp_d: '0.05',
+      sp_pi: '3.14',
+      sp_item_name: 'Фильтр'
+    };
+
+    let activeTab = 'odorant';
+    let activeSubTab = 'snip';
+    let purgeItems = [];
+    let isRestoring = false;
+    let lastSnipResult = null;
+
+    function saveState() {
+      if (isRestoring) return;
+      const inputs = {};
+      SAVED_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) inputs[id] = el.value;
+      });
+      const payload = {
+        activeTab,
+        activeSubTab,
+        inputs,
+        purgeItems
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      isRestoring = true;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && data.inputs && typeof data.inputs === 'object') {
+          SAVED_INPUT_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            const val = data.inputs[id];
+            if (el && val !== undefined && val !== null) {
+              el.value = String(val);
+            }
+          });
+        }
+        if (Array.isArray(data && data.purgeItems)) {
+          purgeItems = data.purgeItems.filter(it => it && typeof it.q === 'number' && Number.isFinite(it.q));
+        }
+        if (data && (data.activeTab === 'odorant' || data.activeTab === 'purge')) {
+          const tabBtns = document.querySelectorAll('.tab-btn');
+          const targetBtn = data.activeTab === 'purge' ? tabBtns[1] : tabBtns[0];
+          if (targetBtn) switchTab(data.activeTab, targetBtn);
+        }
+        if (data && (data.activeSubTab === 'snip' || data.activeSubTab === 'vol')) {
+          const targetSubBtn = document.querySelector('.sub-btn[data-sub="' + data.activeSubTab + '"]');
+          if (targetSubBtn) switchSubTab(data.activeSubTab, targetSubBtn);
+        }
+      } catch (e) {} finally {
+        isRestoring = false;
+      }
+    }
+
     function switchTab(name, btn) {
+      activeTab = name;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('panel-' + name).classList.add('active');
+      saveState();
     }
 
     function switchSubTab(name, btn) {
+      activeSubTab = name;
       document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      document.getElementById('sub-snip').style.display = name === 'snip' ? 'block' : 'none';
       document.getElementById('sub-vol').style.display = name === 'vol' ? 'block' : 'none';
-      document.getElementById('sub-vent').style.display = name === 'vent' ? 'block' : 'none';
+      saveState();
     }
 
     function calcOdorant() {
@@ -469,6 +798,7 @@
       document.getElementById('res_od_mlh').textContent = mlh.toFixed(1);
       document.getElementById('res_od_tot_kg').textContent = totKg.toFixed(2);
       document.getElementById('res_od_tot_l').textContent = totL.toFixed(2);
+      saveState();
     }
 
     function calcPurgeVol() {
@@ -486,45 +816,143 @@
       document.getElementById('res_pv_geom').textContent = geom.toFixed(2);
       document.getElementById('res_pv_norm1').textContent = norm1.toFixed(1);
       document.getElementById('res_pv_total').textContent = total.toFixed(1);
+      saveState();
     }
 
-    function calcPurgeVent() {
-      const dMm = parseFloat(document.getElementById('vs_d').value) || 0;
-      const pIz = parseFloat(document.getElementById('vs_p').value) || 0;
-      const tC = parseFloat(document.getElementById('vs_t').value) || 15;
-      const mins = parseFloat(document.getElementById('vs_min').value) || 0;
-      const mu = parseFloat(document.getElementById('vs_mu').value) || 0.75;
+    function calcPurgeSnip() {
+      const count = parseFloat(document.getElementById('sp_count').value);
+      const P     = parseFloat(document.getElementById('sp_p').value);
+      const R     = parseFloat(document.getElementById('sp_r').value);
+      const tC    = parseFloat(document.getElementById('sp_t').value);
+      const P0    = parseFloat(document.getElementById('sp_p0').value);
+      const N     = parseFloat(document.getElementById('sp_n_purges').value);
+      const tau   = parseFloat(document.getElementById('sp_tau').value);
+      const T0    = parseFloat(document.getElementById('sp_t0').value);
+      const Z     = parseFloat(document.getElementById('sp_z').value);
+      const d     = parseFloat(document.getElementById('sp_d').value);
+      const pi    = parseFloat(document.getElementById('sp_pi').value);
 
-      const pAtm = 0.1013;
-      const p1 = pIz + pAtm;
-      const T = tC + 273.15;
-      const delta = 0.6;
-      const f = Math.PI * Math.pow(dMm / 1000, 2) / 4;
+      const summaryEl = document.getElementById('sp_const_summary');
+      const rTxt  = Number.isFinite(R)  ? R  : '—';
+      const p0Txt = Number.isFinite(P0) ? P0 : '—';
+      const t0Txt = Number.isFinite(T0) ? T0 : '—';
+      const piTxt = Number.isFinite(pi) ? pi : '—';
+      summaryEl.textContent = 'Константы: R = ' + rTxt + ' · P₀ = ' + p0Txt + ' · T₀ = ' + t0Txt + ' · π = ' + piTxt;
 
-      const beta = pAtm / p1;
-      const betaCrit = 0.544;
-      let qh = 0;
+      const T = Number.isFinite(tC) ? (tC + 273.15) : NaN;
+      document.getElementById('res_sp_tk').textContent = Number.isFinite(T) ? T.toFixed(3) : '—';
+      document.getElementById('res_sp_dmm').textContent = (Number.isFinite(d) && d >= 0) ? (d * 1000).toFixed(0) : '—';
 
-      if (beta <= betaCrit) {
-        document.getElementById('vs_regime').textContent = 'Режим: Критический (сверхзвуковой)';
-        qh = 1365000 * mu * f * p1 / Math.sqrt(delta * T);
-      } else {
-        document.getElementById('vs_regime').textContent = 'Режим: Докритический (Pизб < 0.085 МПа)';
-        const term = Math.pow(beta, 1.526) - Math.pow(beta, 1.763);
-        qh = 4390000 * mu * f * p1 * Math.sqrt(Math.max(0, term) / (delta * T));
+      const valid =
+        Number.isFinite(count) && count >= 0 &&
+        Number.isFinite(P)     && P >= 0 &&
+        Number.isFinite(R)     && R > 0 &&
+        Number.isFinite(T)     && T > 0 &&
+        Number.isFinite(P0)    && P0 > 0 &&
+        Number.isFinite(N)     && N >= 0 &&
+        Number.isFinite(tau)   && tau >= 0 &&
+        Number.isFinite(T0)    && T0 > 0 &&
+        Number.isFinite(Z)     && Z > 0 &&
+        Number.isFinite(d)     && d >= 0 &&
+        Number.isFinite(pi)    && pi > 0;
+
+      if (!valid) {
+        document.getElementById('res_sp_q').textContent = '—';
+        document.getElementById('res_sp_q1s').textContent = '—';
+        document.getElementById('res_sp_q1p').textContent = '—';
+        lastSnipResult = null;
+        saveState();
+        return;
       }
 
-      const qm = qh / 60;
-      const tot = qm * mins;
+      const q1s = Math.sqrt(Z * R * T) * (pi * d * d / 4) * (P * T0) / (P0 * T * Z);
+      const q1p = q1s * tau;
+      const qTotal = q1s * count * N * tau;
 
-      document.getElementById('res_vs_qh').textContent = Math.round(qh).toLocaleString('ru-RU');
-      document.getElementById('res_vs_qm').textContent = qm.toFixed(1);
-      document.getElementById('res_vs_tot').textContent = Math.round(tot).toLocaleString('ru-RU');
+      document.getElementById('res_sp_q').textContent = qTotal.toFixed(3);
+      document.getElementById('res_sp_q1s').textContent = q1s.toFixed(3);
+      document.getElementById('res_sp_q1p').textContent = q1p.toFixed(3);
+
+      lastSnipResult = {
+        q: qTotal,
+        meta: 'P=' + P + ' · t=' + tC + '°C · d=' + d + 'м · tн=' + tau + 'с · N=' + N + ' · шт=' + count
+      };
+      saveState();
     }
 
+    function resetPurgeSnip() {
+      Object.keys(SNIP_DEFAULTS).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = SNIP_DEFAULTS[id];
+      });
+      calcPurgeSnip();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function addPurgeItem() {
+      if (!lastSnipResult || !Number.isFinite(lastSnipResult.q)) return;
+      const rawName = (document.getElementById('sp_item_name').value || '').trim();
+      const name = rawName || 'Аппарат';
+      purgeItems.push({
+        id: Date.now() + Math.random(),
+        name,
+        q: lastSnipResult.q,
+        meta: lastSnipResult.meta
+      });
+      renderPurgeList();
+      saveState();
+    }
+
+    function removePurgeItem(idx) {
+      purgeItems.splice(idx, 1);
+      renderPurgeList();
+      saveState();
+    }
+
+    function clearPurgeList() {
+      purgeItems = [];
+      renderPurgeList();
+      saveState();
+    }
+
+    function renderPurgeList() {
+      const listEl = document.getElementById('sp_list');
+      const sumEl = document.getElementById('res_sp_sum');
+      if (!purgeItems.length) {
+        listEl.innerHTML = '<div class="purge-empty">Список пуст — нажми «+ В итог», чтобы сложить несколько аппаратов</div>';
+        sumEl.textContent = '0.000';
+        return;
+      }
+
+      let total = 0;
+      listEl.innerHTML = purgeItems.map((item, idx) => {
+        total += item.q;
+        return '<div class="purge-item">' +
+          '<div class="purge-item-info">' +
+            '<div class="purge-item-name">' + escapeHtml(item.name) + '</div>' +
+            '<div class="purge-item-meta">' + escapeHtml(item.meta || '') + '</div>' +
+          '</div>' +
+          '<div class="purge-item-right">' +
+            '<span class="purge-item-val">' + item.q.toFixed(3) + ' м³</span>' +
+            '<button type="button" class="btn-icon-del" aria-label="Удалить" onclick="removePurgeItem(' + idx + ')">×</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      sumEl.textContent = total.toFixed(3);
+    }
+
+    loadState();
     calcOdorant();
+    calcPurgeSnip();
     calcPurgeVol();
-    calcPurgeVent();
+    renderPurgeList();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
